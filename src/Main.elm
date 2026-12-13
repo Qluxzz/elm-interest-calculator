@@ -1,18 +1,17 @@
 port module Main exposing (main)
 
 import Browser
-import Browser.Navigation as Nav
-import Html exposing (..)
-import Html.Attributes as Attr
-import Html.Events as Event
+import Browser.Navigation
+import Html exposing (Html)
+import Html.Attributes
+import Html.Events
 import Process
-import String
 import Task
 import Url
 import Url.Builder
 import Url.Parser
 import Url.Parser.Query
-import Utils.FormatCurrency exposing (formatCurrency)
+import Utils.FormatCurrency
 
 
 main : Program () Model Msg
@@ -162,7 +161,7 @@ type alias Settings =
 
 
 type alias Model =
-    { key : Nav.Key
+    { key : Browser.Navigation.Key
     , url : Url.Url
     , currentSettings : Settings
     , initialSettings : Settings
@@ -201,7 +200,7 @@ getSettingsFromQuery url =
             defaultSettings
 
 
-init : flags -> Url.Url -> Nav.Key -> ( Model, Cmd Msg )
+init : flags -> Url.Url -> Browser.Navigation.Key -> ( Model, Cmd Msg )
 init _ url key =
     let
         settings =
@@ -332,10 +331,10 @@ update msg model =
         UrlRequested urlRequest ->
             case urlRequest of
                 Browser.Internal url ->
-                    ( model, Nav.replaceUrl model.key (Url.toString url) )
+                    ( model, Browser.Navigation.replaceUrl model.key (Url.toString url) )
 
                 Browser.External href ->
-                    ( model, Nav.load href )
+                    ( model, Browser.Navigation.load href )
 
         UrlChanged url ->
             ( { model | url = url, currentSettings = getSettingsFromQuery url }
@@ -349,7 +348,7 @@ update msg model =
             in
             ( model
             , Cmd.batch
-                [ Nav.replaceUrl model.key queryParams
+                [ Browser.Navigation.replaceUrl model.key queryParams
                 , shareSettings queryParams
                 ]
             )
@@ -425,33 +424,33 @@ update msg model =
 
         DebounceQueryStringUpdate updatedSettings ->
             if updatedSettings == settings then
-                ( model, Nav.replaceUrl model.key (shareUrl settings) )
+                ( model, Browser.Navigation.replaceUrl model.key (shareUrl settings) )
 
             else
                 ( model, Cmd.none )
 
 
-numericTextInput : Field -> List (Attribute Msg) -> List (Html Msg) -> Html Msg
+numericTextInput : Field -> List (Html.Attribute Msg) -> List (Html Msg) -> Html Msg
 numericTextInput field attr =
-    input
-        ([ Attr.type_ "text"
-         , Attr.pattern "[0-9]*"
-         , Attr.attribute "inputmode" "numeric"
-         , Event.onFocus (FocusField field)
-         , Event.onInput UpdateDraft
-         , Event.onBlur ApplyDraft
+    Html.input
+        ([ Html.Attributes.type_ "text"
+         , Html.Attributes.pattern "[0-9]*"
+         , Html.Attributes.attribute "inputmode" "numeric"
+         , Html.Events.onFocus (FocusField field)
+         , Html.Events.onInput UpdateDraft
+         , Html.Events.onBlur ApplyDraft
          ]
             ++ attr
         )
 
 
-decimalTextInput : Field -> List (Attribute Msg) -> List (Html Msg) -> Html Msg
+decimalTextInput : Field -> List (Html.Attribute Msg) -> List (Html Msg) -> Html Msg
 decimalTextInput field attr =
     numericTextInput field
-        (Attr.attribute "inputmode" "decimal" :: attr)
+        (Html.Attributes.attribute "inputmode" "decimal" :: attr)
 
 
-markedSlider : Field -> (number -> String) -> List (Attribute Msg) -> number -> number -> List (Html Msg)
+markedSlider : Field -> (number -> String) -> List (Html.Attribute Msg) -> number -> number -> List (Html Msg)
 markedSlider field toString attrs current initial =
     let
         title =
@@ -463,29 +462,29 @@ markedSlider field toString attrs current initial =
         onChange =
             fieldUpdate field
     in
-    [ Html.label [ Attr.for id ] [ text title ]
+    [ Html.label [ Html.Attributes.for id ] [ Html.text title ]
     , Html.input
         (attrs
-            ++ [ Attr.type_ "range"
-               , Attr.tabindex -1
-               , Attr.value (toString current)
-               , Attr.list (id ++ "-marker")
-               , Event.onInput onChange
+            ++ [ Html.Attributes.type_ "range"
+               , Html.Attributes.tabindex -1
+               , Html.Attributes.value (toString current)
+               , Html.Attributes.list (id ++ "-marker")
+               , Html.Events.onInput onChange
                ]
         )
         []
-    , Html.datalist [ Attr.id (id ++ "-marker") ]
-        [ Html.option [ Attr.value <| toString initial ] []
+    , Html.datalist [ Html.Attributes.id (id ++ "-marker") ]
+        [ Html.option [ Html.Attributes.value <| toString initial ] []
         ]
     ]
 
 
-decimalInputWithSlider : Maybe ( Field, String ) -> Field -> List (Attribute Msg) -> Float -> Float -> List (Html Msg)
+decimalInputWithSlider : Maybe ( Field, String ) -> Field -> List (Html.Attribute Msg) -> Float -> Float -> List (Html Msg)
 decimalInputWithSlider currentlyFocused field attrs current initial =
     markedSlider field String.fromFloat attrs current initial
         ++ [ decimalTextInput
                 field
-                [ Attr.value
+                [ Html.Attributes.value
                     (case currentlyFocused of
                         Just ( f, draft ) ->
                             if f == field then
@@ -502,12 +501,12 @@ decimalInputWithSlider currentlyFocused field attrs current initial =
            ]
 
 
-numericInputWithSlider : Maybe ( Field, String ) -> Field -> List (Attribute Msg) -> Int -> Int -> List (Html Msg)
+numericInputWithSlider : Maybe ( Field, String ) -> Field -> List (Html.Attribute Msg) -> Int -> Int -> List (Html Msg)
 numericInputWithSlider currentlyFocused field attrs current initial =
     markedSlider field String.fromInt attrs current initial
         ++ [ numericTextInput
                 field
-                [ Attr.value
+                [ Html.Attributes.value
                     (case currentlyFocused of
                         Just ( f, draft ) ->
                             if f == field then
@@ -533,75 +532,75 @@ view { initialSettings, currentSettings, currentlyFocused } =
         numericInput =
             numericInputWithSlider currentlyFocused
     in
-    [ section []
-        [ h1 [] [ text "Ränta på ränta" ]
-        , form []
-            [ div []
+    [ Html.section []
+        [ Html.h1 [] [ Html.text "Ränta på ränta" ]
+        , Html.form []
+            [ Html.div []
                 (decimalInput
                     Interest
-                    [ Attr.min "0"
-                    , Attr.max <| String.fromInt <| max 25 initialSettings.years
-                    , Attr.step "0.1"
+                    [ Html.Attributes.min "0"
+                    , Html.Attributes.max <| String.fromInt <| max 25 initialSettings.years
+                    , Html.Attributes.step "0.1"
                     ]
                     currentSettings.interest
                     initialSettings.interest
                 )
-            , div []
+            , Html.div []
                 (numericInput
                     MonthlySaving
-                    [ Attr.min "0"
-                    , Attr.max <| String.fromInt <| max 20000 initialSettings.monthlySavings
-                    , Attr.step "100"
+                    [ Html.Attributes.min "0"
+                    , Html.Attributes.max <| String.fromInt <| max 20000 initialSettings.monthlySavings
+                    , Html.Attributes.step "100"
                     ]
                     currentSettings.monthlySavings
                     initialSettings.monthlySavings
                 )
-            , div []
+            , Html.div []
                 (numericInput
                     Start
-                    [ Attr.min "0"
-                    , Attr.max <| String.fromInt <| max 1000000 initialSettings.start
-                    , Attr.step "1000"
+                    [ Html.Attributes.min "0"
+                    , Html.Attributes.max <| String.fromInt <| max 1000000 initialSettings.start
+                    , Html.Attributes.step "1000"
                     ]
                     currentSettings.start
                     initialSettings.start
                 )
-            , div []
+            , Html.div []
                 (numericInput
                     Years
-                    [ Attr.min "0"
-                    , Attr.max <| String.fromInt <| max 40 initialSettings.years
-                    , Attr.step "1"
+                    [ Html.Attributes.min "0"
+                    , Html.Attributes.max <| String.fromInt <| max 40 initialSettings.years
+                    , Html.Attributes.step "1"
                     ]
                     currentSettings.years
                     initialSettings.years
                 )
-            , div []
+            , Html.div []
                 (decimalInput
                     SavingsIncrease
-                    [ Attr.min "0"
-                    , Attr.max <| String.fromFloat <| max 100 initialSettings.savingsIncrease
-                    , Attr.step "0.1"
+                    [ Html.Attributes.min "0"
+                    , Html.Attributes.max <| String.fromFloat <| max 100 initialSettings.savingsIncrease
+                    , Html.Attributes.step "0.1"
                     ]
                     currentSettings.savingsIncrease
                     initialSettings.savingsIncrease
                 )
             ]
-        , div [ Attr.id "actions" ]
-            [ button
-                [ Event.onClick Share ]
-                [ text "Dela!" ]
-            , button
-                [ Event.onClick Reset, Attr.disabled (initialSettings == currentSettings) ]
-                [ text "Återställ!" ]
+        , Html.div [ Html.Attributes.id "actions" ]
+            [ Html.button
+                [ Html.Events.onClick Share ]
+                [ Html.text "Dela!" ]
+            , Html.button
+                [ Html.Events.onClick Reset, Html.Attributes.disabled (initialSettings == currentSettings) ]
+                [ Html.text "Återställ!" ]
             ]
         ]
-    , div [ Attr.id "results" ]
-        [ table []
-            [ thead []
-                [ tr []
+    , Html.div [ Html.Attributes.id "results" ]
+        [ Html.table []
+            [ Html.thead []
+                [ Html.tr []
                     (List.map
-                        (\c -> th [] [ text c ])
+                        (\c -> Html.th [] [ Html.text c ])
                         [ "År"
                         , "Startvärde"
                         , "Sparande"
@@ -612,7 +611,7 @@ view { initialSettings, currentSettings, currentlyFocused } =
                         ]
                     )
                 ]
-            , tbody []
+            , Html.tbody []
                 (List.map2
                     mapRow
                     (calculate currentSettings)
@@ -625,9 +624,9 @@ view { initialSettings, currentSettings, currentlyFocused } =
 
 mapRow : Row -> Row -> Html msg
 mapRow current initial =
-    tr []
+    Html.tr []
         (List.map
-            (\v -> td [] [ v ])
+            (\v -> Html.td [] [ v ])
             [ Html.text <| String.fromInt current.year
             , formatRow current.start initial.start
             , formatRow current.yearlySavings initial.yearlySavings
@@ -642,7 +641,7 @@ mapRow current initial =
 formatRow : Float -> Float -> Html msg
 formatRow current initial =
     if current == initial then
-        Html.text <| formatCurrency (round current)
+        Html.text <| Utils.FormatCurrency.formatCurrency (round current)
 
     else
         let
@@ -664,13 +663,13 @@ formatRow current initial =
                     "red"
         in
         Html.p []
-            [ Html.text <| formatCurrency (round current)
+            [ Html.text <| Utils.FormatCurrency.formatCurrency (round current)
             , Html.text " "
-            , Html.span [ Attr.style "color" color ]
+            , Html.span [ Html.Attributes.style "color" color ]
                 [ Html.text <|
                     "("
                         ++ sign
-                        ++ formatCurrency (round (abs difference))
+                        ++ Utils.FormatCurrency.formatCurrency (round (abs difference))
                         ++ ")"
                 ]
             ]

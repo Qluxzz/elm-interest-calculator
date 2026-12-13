@@ -1,4 +1,4 @@
-module Utils.FormatCurrency exposing (..)
+module Utils.FormatCurrency exposing (formatCurrency)
 
 
 formatCurrency : Int -> String

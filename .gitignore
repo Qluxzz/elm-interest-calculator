@@ -7,3 +7,4 @@ repl-temp-*
 
 # elm-live generated files
 elm.js
+dist/

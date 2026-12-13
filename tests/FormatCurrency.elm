@@ -1,8 +1,8 @@
-module FormatCurrency exposing (..)
+module FormatCurrency exposing (cases, suite)
 
-import Expect exposing (..)
-import Test exposing (..)
-import Utils.FormatCurrency exposing (formatCurrency)
+import Expect
+import Test exposing (Test)
+import Utils.FormatCurrency
 
 
 cases : List ( Int, String )
@@ -21,13 +21,13 @@ cases =
 
 suite : Test
 suite =
-    describe "It formats an int as currency according to the swedish standard"
+    Test.describe "It formats an int as currency according to the swedish standard"
         (List.map
             (\( input, wanted ) ->
-                test (String.fromInt input ++ " equals " ++ "\"" ++ wanted ++ "\"") <|
+                Test.test (String.fromInt input ++ " equals " ++ "\"" ++ wanted ++ "\"") <|
                     \_ ->
                         input
-                            |> formatCurrency
+                            |> Utils.FormatCurrency.formatCurrency
                             |> Expect.equal wanted
             )
             cases
